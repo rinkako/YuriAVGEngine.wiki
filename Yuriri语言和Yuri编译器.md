@@ -74,6 +74,34 @@ Yuriri是一种上下文有关文法，因为它包含的流程控制命令要�
 
 ![YuririParserTree](https://raw.githubusercontent.com/Rinkako/YuriAVGEngine/master/Lyyneheym/Modeling/P-2-3.png)
 
+Yuriri的非上下文无关属性决定了它不能简单地使用LL(1)递归下降来进行语法分析生成语法分析树，这里使用非LL(1)推导队列和LL(1)递归下降推导相结合的技巧来完成语法分析工作。
+
+该方案的核心在于在LL(1)递归下降语法分析的基础上，引入一个参数待推导队列ParameterDerivateQueue，在匹配栈LL1ParseStack为空时就提取队列里的项目继续展开。语法分析器对于每一个输入的脚本行（非对话的情况，因为对话是不以符号@开头的，而注释在词法分析阶段已经被剔除了，对话情况将被特殊处理），跳过其符号@直接看第二个Token，即命令Token，以此来构造这个脚本行的语法树根节点并附上命令类型，语法分析器会为命令构造对应的参数字典，得到一个语法树根节点，它带有该命令类型，以及该命令对应的一个参数字典。随后，对参数字典中的每个属性的值追加一个可用于LL(1)递归下降推导的表达式文法，注意这个表达式文法是用来解析每个命令属性等号右边的表达式的，它可以很好地使用LL(1)文法来进行。
+
+完成上述步骤构造完语法树根节点后，语法分析栈里没有可用于LL(1)推导的项目，因此从待推导队列中取出队头，它是该命令的一个属性的值表达式语法树根节点，将它压入语法匹配栈，做LL(1)递归下降的语法分析，最后得到一颗等价于该表达式的语法分析树。因此，语法分析器最后输出了一颗特殊的语法分析树，它的根节点类型为脚本命令的类型，没有直接的孩子，拥有一个<属性名，属性值表达式语法分析树根节点>字典，这些字典的值都是严格意义上的LL(1)语法分析树，可以通过递归遍历求值。
+
+    rootNode, currentNode ← BeginNode
+    WHILE NOT end of Token stream DO
+      IF LL1ParseStack NOT empty OR ParameterDerivateQueue NOT empty
+        currentNode ← construct tree node by parsing the 2nd token to a command
+        construct the parameter dictionary and their sub token stream for currentNode
+        FOREACH parameter IN currentNode.parameterDictionary
+            ParameterDerivateQueue.Enqueue(LL1 derivation root for parameter)
+        END FOR
+      END IF
+      IF LL1ParseStack NOT empty
+        currentNode ← LL1ParseStack.Pop()
+        do LL1 recursive descent derivation on currentNode with currentNode.SubTokenStream
+      END IF
+      IF ParameterDerivateQueue NOT empty
+        currentNode ← ParameterDerivateQueue.Dequeue()
+        LL1ParseStack.Push(currentNode)
+      END IF
+    END WHILE
+    RETURN rootNode
+
+上面展示了该语法分析算法的伪代码，其中BeginNode是初始推导节点，LL1ParseStack和ParameterDerivateQueue是匹配栈和待推导队列。
+
 ## Yuriri语义分析和代码优化
 
 经过语法分析，得到符合文法的语法分析树，接下来进行语法制导的翻译，目的是生成该语法树对应的机器无关的中间代码。
@@ -93,6 +121,10 @@ Yuriri是一种上下文有关文法，因为它包含的流程控制命令要�
 继续考虑编译时中的常数折叠的过程，折叠动作的本质是利用栈数据结构来合并表达式。对于常数和变量名项目，直接入栈；对操作符，先判断操作符是几目操作符，再确定栈中是否有足够的操作数。操作数合法的情况下，取出操作数进行折叠并放回栈中。由于编译时有不能确定值的变量，导致一趟折叠完毕后栈中项目计数大于1，因此常数折叠的结果可能还是一个带操作符的逆波兰式。下图展示了这两种常数折叠的过程。
 
 ![ConstantFolding](https://raw.githubusercontent.com/Rinkako/YuriAVGEngine/master/Lyyneheym/Modeling/P-2-4.png)
+
+在Yuri Interpreter中，语义分析和代码优化都由语义分析器Pile类来承担。对于输入的Yuriri脚本文件集合，语义分析器Pile将每个文件做行分割，按行作为词法分析器的输入，在词法分析器返回行的Token流之后，调用语法分析器调用其Semanticer方法做语法分析得到行的语法树。语义分析器Pile会将同一作用域的语法树规约到一个共同的根节点上，即根据返回节点是否为控制流程，是否嵌套等因素处理语法树的层次关系，保证最终得到一颗逻辑正确的变体语法分析树。
+
+得到目的语法分析树后，语义分析器Pile将调用其AST方法对语法树做抽象语法树递归遍历，将这颗语法树转化为等价的动作包装序列，在剔除掉大量冗余的LL(1)推导中间项的同时，调用ConstructArgPolish方法将每个节点的属性值语法分析树转化为等价的逆波兰式。随后BackpatchOptimizer方法将第二次递归遍历动作序列，进行回填、常数折叠和死代码消除，并将这些动作序列组装成场景包装。最后调用ILGenerator方法，它会递归调用每一个动作序列中的动作项的GetIL接口来获得对应的Yuri IL机器无关中间代码的字符串，并组合成一个IL文件返回给编译总控制器Interpreter。
 
 在语义分析和代码优化后，编译器将把所有的动作包装组合成场景包装。Yuriri脚本中的不同游戏场景通过不同文件来编写和组织的，因此编译器会将这些场景多线程地读入，编译并生成为机器无关的中间代码，交由不同平台上的游戏虚拟机去解释执行。
 
