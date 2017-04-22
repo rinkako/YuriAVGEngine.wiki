@@ -2,16 +2,9 @@
 
 <div class="WordSection1" style="layout-grid:15.6pt">
 
-<h1 style="text-align:center;line-height:18.0pt;mso-line-height-rule:
-exactly" align="center"><a name="_Toc449700759"></a><a name="_Toc446352572"><span style="mso-bookmark:_Toc449700759"><span style="font-size:14.0pt;font-family:
-黑体;font-weight:normal">附录</span></span></a><span style="mso-bookmark:_Toc449700759"><span style="font-size:14.0pt;font-family:黑体;font-weight:normal" lang="EN-US">A<span style="mso-spacerun:yes">&nbsp;&nbsp; </span>Yuri Script</span></span><span style="mso-bookmark:_Toc449700759"><span style="font-size:14.0pt;font-family:
-黑体;font-weight:normal">文法</span></span><span style="font-size:14.0pt;
-font-family:黑体;font-weight:normal" lang="EN-US"><o:p></o:p></span></h1>
 
-<p class="MsoNormalIndent" style="text-align:center;text-indent:
-0cm;line-height:150%" align="center"><b style="mso-bidi-font-weight:normal"><span style="font-family:宋体;mso-ascii-font-family:&quot;Times New Roman&quot;">表</span></b><b style="mso-bidi-font-weight:normal"><span style="mso-hansi-font-family:
-宋体" lang="EN-US">A1 <span style="mso-spacerun:yes">&nbsp;</span>Yuri Script</span></b><b style="mso-bidi-font-weight:normal"><span style="font-family:宋体;mso-ascii-font-family:
-&quot;Times New Roman&quot;">命令关键字、参数属性表</span></b><b style="mso-bidi-font-weight:normal"><span style="mso-hansi-font-family:宋体" lang="EN-US"><o:p></o:p></span></b></p>
+
+
 
 <div align="center">
 
