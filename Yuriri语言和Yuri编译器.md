@@ -66,9 +66,9 @@ Yuriri是一种上下文有关文法，因为它包含的流程控制命令要�
 
 语法分析的结果是生成了一颗语法分析树，它的根节点包含了它在脚本行中的命令类型和位置戳，它还包含了一个以参数名称作为键，参数值所对应的LL(1)表达式推导根节点作为值的字典对象。语法分析树将被返回到编译器控制器，并交由语义分析器去继续进行剩余的编译工作。
 
-![YuririParser](https://raw.githubusercontent.com/Rinkako/YuriAVGEngine/master/Modeling/P-2-2.png)
+![YuririParser](https://raw.githubusercontent.com/Rinkako/YuriAVGEngine/master/Lyyneheym/Modeling/P-2-2.png)
 
-![YuririParserTree](https://raw.githubusercontent.com/Rinkako/YuriAVGEngine/master/Modeling/P-2-3.png)
+![YuririParserTree](https://raw.githubusercontent.com/Rinkako/YuriAVGEngine/master/Lyyneheym/Modeling/P-2-3.png)
 
 ## Yuriri语义分析和代码优化
 
@@ -88,7 +88,7 @@ Yuriri是一种上下文有关文法，因为它包含的流程控制命令要�
 
 继续考虑编译时中的常数折叠的过程，折叠动作的本质是利用栈数据结构来合并表达式。对于常数和变量名项目，直接入栈；对操作符，先判断操作符是几目操作符，再确定栈中是否有足够的操作数。操作数合法的情况下，取出操作数进行折叠并放回栈中。由于编译时有不能确定值的变量，导致一趟折叠完毕后栈中项目计数大于1，因此常数折叠的结果可能还是一个带操作符的逆波兰式。下图展示了这两种常数折叠的过程。
 
-![ConstantFolding](https://raw.githubusercontent.com/Rinkako/YuriAVGEngine/master/Modeling/P-2-4.png)
+![ConstantFolding](https://raw.githubusercontent.com/Rinkako/YuriAVGEngine/master/Lyyneheym/Modeling/P-2-4.png)
 
 在语义分析和代码优化后，编译器将把所有的动作包装组合成场景包装。Yuriri脚本中的不同游戏场景通过不同文件来编写和组织的，因此编译器会将这些场景多线程地读入，编译并生成为机器无关的中间代码，交由不同平台上的游戏虚拟机去解释执行。
 
