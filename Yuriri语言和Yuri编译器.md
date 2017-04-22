@@ -68,6 +68,10 @@ Yuriri是一种上下文有关文法，因为它包含的流程控制命令要�
 
 ![YuririParser](https://raw.githubusercontent.com/Rinkako/YuriAVGEngine/master/Lyyneheym/Modeling/P-2-2.png)
 
+句子
+    @var name="$myvar" dash=1024+512 
+将被解析为语法分析树：
+
 ![YuririParserTree](https://raw.githubusercontent.com/Rinkako/YuriAVGEngine/master/Lyyneheym/Modeling/P-2-3.png)
 
 ## Yuriri语义分析和代码优化
